@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold border-bottom">
+    {{ page_title }}
+  </div>
+  <div class="card-body">
+    <form method="post" action="{{ '/projects/' + item.id|string + '/edit' if item else '/projects/new' }}">
+      <div class="row g-3 mb-4 border-bottom pb-3">
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">رقم الطلب *</label>
+          <input type="number" name="request_no" class="form-control" value="{{ item.request_no if item else '' }}" required {% if item %}readonly{% endif %}>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">المشروع *</label>
+          <select name="project" class="form-select" required>
+            {% for p in lookups.projects %}<option value="{{ p }}" {% if item and item.project == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">الموقع *</label>
+          <select name="site" class="form-select" required>
+            {% for s in lookups.sites %}<option value="{{ s }}" {% if item and item.site == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">بند التكلفة</label>
+          <select name="cost_code" class="form-select">
+            {% for c in lookups.cost_codes %}<option value="{{ c }}" {% if item and item.cost_code == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">نوع الطلب</label>
+          <select name="request_type" class="form-select">
+            {% for t in lookups.request_types %}<option value="{{ t }}" {% if item and item.request_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">تاريخ الاحتياج *</label>
+          <input type="date" name="need_date" class="form-control" value="{{ item.need_date.strftime('%Y-%m-%d') if item and item.need_date else '' }}" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">تاريخ الطلب</label>
+          <input type="date" name="request_date" class="form-control" value="{{ item.request_date.strftime('%Y-%m-%d') if item and item.request_date else '' }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">الأولوية</label>
+          <select name="priority" class="form-select">
+            {% for p in lookups.priorities %}<option value="{{ p }}" {% if item and item.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">الجهة الطالبة</label>
+          <input type="text" name="requester_name" class="form-control" value="{{ item.requester_name if item else '' }}" list="employees_list">
+          <datalist id="employees_list">{% for e in employees %}<option value="{{ e }}">{% endfor %}</datalist>
+        </div>
+      </div>
+
+      {% if not item %}
+      <!-- Multiple line items for new request -->
+      <div class="fw-semibold mb-2">بنود الطلب <button type="button" class="btn btn-outline-success btn-sm ms-2" id="addLine"><i class="bi bi-plus"></i> إضافة بند</button></div>
+      <div class="table-responsive">
+        <table class="table table-bordered table-sm" id="linesTable">
+          <thead class="table-light">
+            <tr>
+              <th style="width:30px">#</th>
+              <th>وصف الصنف *</th>
+              <th style="width:100px">الوحدة</th>
+              <th style="width:100px">الكمية *</th>
+              <th>مواصفة / ملاحظة</th>
+              <th style="width:40px"></th>
+            </tr>
+          </thead>
+          <tbody id="linesBody">
+            <tr class="line-row">
+              <td class="text-center line-num">1</td>
+              <td><input type="text" name="item_desc" class="form-control form-control-sm" required></td>
+              <td>
+                <select name="unit" class="form-select form-select-sm">
+                  {% for u in lookups.units %}<option value="{{ u }}">{{ u }}</option>{% endfor %}
+                </select>
+              </td>
+              <td><input type="number" name="required_qty" class="form-control form-control-sm" step="0.01" min="0" required></td>
+              <td><input type="text" name="spec_notes" class="form-control form-control-sm"></td>
+              <td><button type="button" class="btn btn-outline-danger btn-xs remove-line" disabled><i class="bi bi-trash"></i></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <script>
+      const unitOptions = `{% for u in lookups.units %}<option value="{{ u }}">{{ u }}</option>{% endfor %}`;
+      let lineCount = 1;
+      document.getElementById('addLine').addEventListener('click', function() {
+        lineCount++;
+        const tbody = document.getElementById('linesBody');
+        const tr = document.createElement('tr');
+        tr.className = 'line-row';
+        tr.innerHTML = `<td class="text-center line-num">${lineCount}</td>
+          <td><input type="text" name="item_desc" class="form-control form-control-sm" required></td>
+          <td><select name="unit" class="form-select form-select-sm">${unitOptions}</select></td>
+          <td><input type="number" name="required_qty" class="form-control form-control-sm" step="0.01" min="0" required></td>
+          <td><input type="text" name="spec_notes" class="form-control form-control-sm"></td>
+          <td><button type="button" class="btn btn-outline-danger btn-xs remove-line"><i class="bi bi-trash"></i></button></td>`;
+        tbody.appendChild(tr);
+        tr.querySelector('.remove-line').addEventListener('click', function() {
+          tr.remove();
+          document.querySelectorAll('.line-num').forEach((el, i) => el.textContent = i+1);
+        });
+        document.querySelector('.remove-line').disabled = false;
+      });
+      </script>
+
+      {% else %}
+      <!-- Single item edit -->
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">وصف الصنف *</label>
+          <input type="text" name="item_desc" class="form-control" value="{{ item.item_desc }}" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">الوحدة</label>
+          <select name="unit" class="form-select">
+            {% for u in lookups.units %}<option value="{{ u }}" {% if item.unit == u %}selected{% endif %}>{{ u }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">الكمية المطلوبة *</label>
+          <input type="number" name="required_qty" class="form-control" value="{{ item.required_qty }}" step="0.01" min="0" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">مواصفة / ملاحظة</label>
+          <textarea name="spec_notes" class="form-control" rows="2">{{ item.spec_notes or '' }}</textarea>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-2"></i>حفظ</button>
+        <a href="/projects" class="btn btn-outline-secondary">إلغاء</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

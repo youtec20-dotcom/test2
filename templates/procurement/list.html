@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-2">
+    <form class="row g-2 align-items-end" method="get" action="/procurement">
+      <div class="col-md-3">
+        <select name="project" class="form-select form-select-sm">
+          <option value="">كل المشاريع</option>
+          {% for p in projects %}<option value="{{ p }}" {% if filters.project == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">كل الحالات</option>
+          {% for s in proc_statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <input type="number" name="request_no" class="form-control form-control-sm" placeholder="رقم الطلب" value="{{ filters.request_no or '' }}">
+      </div>
+      <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-search me-1"></i>بحث</button></div>
+      <div class="col-md-2"><a href="/procurement" class="btn btn-outline-secondary btn-sm w-100">مسح</a></div>
+    </form>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-bottom fw-semibold">بنود المشتريات ({{ items|length }})</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-sm mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>كود البند</th>
+            <th>الصنف</th>
+            <th class="text-center">للشراء</th>
+            <th>المورد</th>
+            <th>رقم الأمر</th>
+            <th>حالة الشراء</th>
+            <th>وصل المستودع؟</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ item.line_id }}</div>
+              <small class="text-muted">{{ item.project }}</small>
+            </td>
+            <td>{{ item.item_desc }}</td>
+            <td class="text-center fw-bold text-danger">{{ item.purchase_qty }} {{ item.unit }}</td>
+            <td>{{ item.supplier or '-' }}</td>
+            <td class="small">{{ item.po_no or '-' }}</td>
+            <td>
+              {% if item.procurement_status %}
+              <span class="badge {% if item.procurement_status == 'تم التوريد' %}bg-success{% elif item.procurement_status == 'ملغي' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">{{ item.procurement_status }}</span>
+              {% else %}-{% endif %}
+            </td>
+            <td class="text-center">
+              {% if item.arrived_to_warehouse %}<i class="bi bi-check-circle text-success fs-5"></i>{% else %}<i class="bi bi-x-circle text-danger fs-5"></i>{% endif %}
+            </td>
+            <td>
+              <a href="/procurement/{{ item.id }}/edit" class="btn btn-outline-primary btn-xs"><i class="bi bi-pencil"></i> تحديث</a>
+            </td>
+          </tr>
+          {% endfor %}
+          {% if not items %}
+          <tr><td colspan="8" class="text-center text-muted py-4">لا توجد بنود تحتاج شراء</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

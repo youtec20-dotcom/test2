@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-primary text-white fw-semibold">معلومات البند</div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr><th class="text-muted small">كود البند</th><td class="fw-bold">{{ item.line_id }}</td></tr>
+          <tr><th class="text-muted small">الصنف</th><td>{{ item.item_desc }}</td></tr>
+          <tr><th class="text-muted small">المشروع</th><td>{{ item.project }}</td></tr>
+          <tr><th class="text-muted small">الموقع</th><td>{{ item.site }}</td></tr>
+          <tr><th class="text-muted small">الوحدة</th><td>{{ item.unit }}</td></tr>
+          <tr><th class="text-muted small">الكمية المطلوبة</th><td class="fw-bold text-primary">{{ item.required_qty }}</td></tr>
+          <tr><th class="text-muted small">تاريخ الاحتياج</th><td {% if item.need_date and item.need_date.date() < today %}class="text-danger fw-semibold"{% endif %}>{{ item.need_date.strftime('%Y-%m-%d') if item.need_date else '' }}</td></tr>
+          <tr><th class="text-muted small">الأولوية</th><td>{{ priority_badge(item.priority) | safe }}</td></tr>
+          <tr><th class="text-muted small">المواصفة</th><td class="small">{{ item.spec_notes or '-' }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold border-bottom">مراجعة المستودع</div>
+      <div class="card-body">
+        <form method="post" action="/warehouse/{{ item.id }}/review">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">المتوفر بالمستودع *</label>
+              <input type="number" name="available_qty" class="form-control" step="0.01" min="0"
+                value="{{ item.available_qty or 0 }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">بديل متوفر؟</label>
+              <select name="alternative_available" class="form-select" id="altAvail">
+                <option value="لا" {% if item.alternative_available != 'نعم' %}selected{% endif %}>لا</option>
+                <option value="نعم" {% if item.alternative_available == 'نعم' %}selected{% endif %}>نعم</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">اعتماد البديل</label>
+              <select name="alt_approval" class="form-select">
+                <option value="لا يوجد بديل" {% if not item.alt_approval or item.alt_approval == 'لا يوجد بديل' %}selected{% endif %}>لا يوجد بديل</option>
+                <option value="مقبول" {% if item.alt_approval == 'مقبول' %}selected{% endif %}>مقبول</option>
+                <option value="مرفوض" {% if item.alt_approval == 'مرفوض' %}selected{% endif %}>مرفوض</option>
+                <option value="بانتظار الاعتماد" {% if item.alt_approval == 'بانتظار الاعتماد' %}selected{% endif %}>بانتظار الاعتماد</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="altDetails" class="row g-3 mt-1 {% if item.alternative_available != 'نعم' %}d-none{% endif %}">
+            <div class="col-md-4">
+              <label class="form-label">اسم البديل</label>
+              <input type="text" name="alt_name" class="form-control" value="{{ item.alt_name or '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">وصف البديل</label>
+              <input type="text" name="alt_desc" class="form-control" value="{{ item.alt_desc or '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">كمية البديل</label>
+              <input type="number" name="alt_qty" class="form-control" step="0.01" min="0" value="{{ item.alt_qty or 0 }}">
+            </div>
+          </div>
+
+          <div class="row g-3 mt-1">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">مسؤول المستودع</label>
+              <input type="text" name="warehouse_issuer" class="form-control" value="{{ item.warehouse_issuer or '' }}" list="w_officers">
+              <datalist id="w_officers">{% for w in warehouse_officers %}<option value="{{ w }}">{% endfor %}</datalist>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">مستلم الموقع</label>
+              <input type="text" name="site_receiver_name" class="form-control" value="{{ item.site_receiver_name or '' }}" list="s_receivers">
+              <datalist id="s_receivers">{% for s in site_receivers %}<option value="{{ s }}">{% endfor %}</datalist>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">ملاحظات المستودع</label>
+              <textarea name="warehouse_notes" class="form-control" rows="2">{{ item.warehouse_notes or '' }}</textarea>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-2"></i>حفظ المراجعة</button>
+            <a href="/warehouse" class="btn btn-outline-secondary">إلغاء</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if item.warehouse_status and item.warehouse_status != 'بانتظار فحص المستودع' %}
+    <div class="card border-0 shadow-sm mt-3">
+      <div class="card-header bg-white fw-semibold border-bottom">نتيجة المراجعة</div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-4 text-center">
+            <div class="text-muted small">المتوفر</div>
+            <div class="fs-4 fw-bold text-success">{{ item.available_qty or 0 }}</div>
+          </div>
+          <div class="col-4 text-center">
+            <div class="text-muted small">للشراء</div>
+            <div class="fs-4 fw-bold text-danger">{{ item.purchase_qty or 0 }}</div>
+          </div>
+          <div class="col-4 text-center">
+            <div class="text-muted small">الحالة</div>
+            <div class="mt-1">{{ status_badge(item.warehouse_status) | safe }}</div>
+          </div>
+        </div>
+        <div class="alert alert-info mt-3 mb-0 small">
+          <i class="bi bi-arrow-left-circle me-1"></i> <strong>الإجراء التالي:</strong> {{ item.next_warehouse_action or '' }}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+document.getElementById('altAvail').addEventListener('change', function() {
+  document.getElementById('altDetails').classList.toggle('d-none', this.value !== 'نعم');
+});
+</script>
+{% endblock %}

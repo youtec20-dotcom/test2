@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold border-bottom">{{ page_title }}</div>
+  <div class="card-body">
+    {% if not request_no %}
+    <div class="alert alert-warning"><i class="bi bi-info-circle me-2"></i>يرجى تحديد رقم الطلب: <a href="/warehouse">من صفحة المستودع</a></div>
+    {% else %}
+    <form method="post" action="/miv/new">
+      <input type="hidden" name="request_no" value="{{ request_no }}">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">رقم سند الصرف *</label>
+          <input type="text" name="voucher_no" class="form-control" value="{{ suggested_voucher }}" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">تاريخ الصرف *</label>
+          <input type="date" name="issue_date" class="form-control" value="{{ today }}" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">مسؤول المستودع</label>
+          <input type="text" name="warehouse_officer" class="form-control" list="w_officers">
+          <datalist id="w_officers">{% for w in warehouse_officers %}<option value="{{ w }}">{% endfor %}</datalist>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">مستلم الموقع</label>
+          <input type="text" name="site_receiver" class="form-control" list="s_receivers">
+          <datalist id="s_receivers">{% for s in site_receivers %}<option value="{{ s }}">{% endfor %}</datalist>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">اسم السائق</label>
+          <input type="text" name="driver_name" class="form-control">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">رقم السيارة</label>
+          <input type="text" name="vehicle_no" class="form-control">
+        </div>
+      </div>
+
+      {% if ready_items %}
+      <div class="table-responsive">
+        <table class="table table-bordered table-sm">
+          <thead class="table-light">
+            <tr>
+              <th><input type="checkbox" id="selectAll" checked></th>
+              <th>كود البند</th>
+              <th>الصنف</th>
+              <th class="text-center">المطلوبة</th>
+              <th class="text-center">المتاح للصرف</th>
+              <th class="text-center">المنصرفة</th>
+              <th>مصدر الكمية</th>
+              <th>رقم GRN</th>
+              <th>ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in ready_items %}
+            <tr>
+              <td><input type="checkbox" name="line_id" value="{{ item.line_id }}" checked class="item-check"></td>
+              <td class="fw-semibold">{{ item.line_id }}</td>
+              <td>{{ item.item_desc }}</td>
+              <td class="text-center">{{ item.required_qty }} {{ item.unit }}</td>
+              <td class="text-center fw-semibold text-success">{{ item.dispatchable_now or 0 }}</td>
+              <td><input type="number" name="issued_qty" class="form-control form-control-sm text-center" step="0.01" min="0" value="{{ item.dispatchable_now or item.required_qty }}"></td>
+              <td>
+                <select name="qty_source" class="form-select form-select-sm">
+                  <option value="مخزون">مخزون</option>
+                  <option value="شراء جديد">شراء جديد</option>
+                  <option value="مخزون + شراء">مخزون + شراء</option>
+                </select>
+              </td>
+              <td><input type="text" name="grn_no" class="form-control form-control-sm" value="{{ item.voucher_ref or '' }}"></td>
+              <td><input type="text" name="item_notes" class="form-control form-control-sm"></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-success px-4"><i class="bi bi-save me-2"></i>حفظ سند الصرف</button>
+        <a href="/miv" class="btn btn-outline-secondary">إلغاء</a>
+      </div>
+      {% else %}
+      <div class="alert alert-info">لا توجد بنود جاهزة للصرف لهذا الطلب.</div>
+      {% endif %}
+    </form>
+    {% endif %}
+  </div>
+</div>
+<script>
+document.getElementById('selectAll')?.addEventListener('change', function() {
+  document.querySelectorAll('.item-check').forEach(c => c.checked = this.checked);
+});
+</script>
+{% endblock %}

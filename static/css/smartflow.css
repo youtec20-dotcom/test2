@@ -1,0 +1,164 @@
+/* SmartFlow - Arabic Warehouse Management System */
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap');
+
+body {
+  font-family: 'Tajawal', 'Segoe UI', sans-serif;
+  font-size: 14px;
+  background-color: #f4f6f9;
+}
+
+/* Sidebar */
+#sidebar {
+  width: 250px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s;
+  flex-shrink: 0;
+}
+
+#sidebar.collapsed {
+  width: 60px;
+}
+
+#sidebar.collapsed .sidebar-header div,
+#sidebar.collapsed .nav-link span,
+#sidebar.collapsed .sidebar-footer div {
+  display: none;
+}
+
+#sidebar .nav-link {
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  transition: background 0.2s;
+}
+
+#sidebar .nav-link:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+#sidebar .sidebar-footer {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  margin-top: auto;
+}
+
+/* Page content */
+#page-content {
+  min-height: 100vh;
+  overflow-x: auto;
+}
+
+/* Cards */
+.card {
+  border-radius: 10px;
+}
+
+.card-header {
+  border-radius: 10px 10px 0 0 !important;
+  font-size: 14px;
+}
+
+/* Tables */
+.table th {
+  font-weight: 600;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.table td {
+  vertical-align: middle;
+  font-size: 13px;
+}
+
+/* Buttons extra small */
+.btn-xs {
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: 4px;
+}
+
+/* Badges */
+.badge {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Status colors */
+.status-ready { color: #198754; font-weight: 600; }
+.status-purchase { color: #dc3545; font-weight: 600; }
+.status-waiting { color: #ffc107; }
+.status-closed { color: #6c757d; }
+
+/* Priority indicators */
+.priority-critical { border-right: 3px solid #dc3545; }
+.priority-urgent { border-right: 3px solid #fd7e14; }
+.priority-normal { border-right: 3px solid #0dcaf0; }
+.priority-low { border-right: 3px solid #adb5bd; }
+
+/* KPI cards */
+.kpi-card {
+  transition: transform 0.2s;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Form labels */
+.form-label {
+  font-size: 13px;
+}
+
+/* Sidebar toggle */
+@media (max-width: 768px) {
+  #sidebar {
+    position: fixed;
+    z-index: 1000;
+    height: 100%;
+  }
+  #page-content {
+    margin-right: 0 !important;
+  }
+}
+
+/* Navbar */
+.navbar {
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+/* Alert positioning */
+.alert {
+  border-radius: 8px;
+}
+
+/* Table striped */
+.table-hover tbody tr:hover {
+  background-color: rgba(0,0,0,0.02);
+}
+
+/* RTL fixes */
+.form-check-input {
+  float: right;
+  margin-left: 0;
+  margin-right: -1.5em;
+}
+
+.form-check {
+  padding-right: 1.5em;
+  padding-left: 0;
+}
+
+/* Select2 RTL */
+select.form-select {
+  background-position: left 0.75rem center;
+}
+
+/* Footer */
+footer {
+  background: #fff;
+  border-top: 1px solid #dee2e6;
+  padding: 10px 20px;
+  text-align: center;
+  font-size: 12px;
+  color: #6c757d;
+}

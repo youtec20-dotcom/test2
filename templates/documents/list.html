@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-2">
+    <form class="row g-2" method="get" action="/documents">
+      <div class="col-md-2">
+        <select name="doc_type" class="form-select form-select-sm">
+          <option value="">كل الأنواع</option>
+          {% for t in doc_types %}<option value="{{ t }}" {% if filters.doc_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <input type="number" name="request_no" class="form-control form-control-sm" placeholder="رقم الطلب" value="{{ filters.request_no or '' }}">
+      </div>
+      <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100">بحث</button></div>
+      <div class="col-md-2"><a href="/documents" class="btn btn-outline-secondary btn-sm w-100">مسح</a></div>
+    </form>
+  </div>
+</div>
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-bottom fw-semibold">سجل الوثائق ({{ docs|length }})</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-sm mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>رقم الوثيقة</th>
+            <th>النوع</th>
+            <th>رقم الطلب</th>
+            <th>وثيقة مرتبطة</th>
+            <th>تاريخ الإصدار</th>
+            <th>الحالة</th>
+            <th>أصدر بواسطة</th>
+            <th>تحميل</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for doc in docs %}
+          <tr>
+            <td class="fw-semibold">{{ doc.doc_no }}</td>
+            <td>
+              <span class="badge {% if doc.doc_type == 'PSL' %}bg-primary{% elif doc.doc_type == 'IPR' %}bg-danger{% elif doc.doc_type == 'GRN' %}bg-info{% elif doc.doc_type == 'MIV' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ doc.doc_type }}</span>
+            </td>
+            <td>{{ doc.request_no }}</td>
+            <td class="small text-muted">{{ doc.linked_doc_no or '-' }}</td>
+            <td>{{ doc.issue_date.strftime('%Y-%m-%d') if doc.issue_date else '' }}</td>
+            <td>
+              <span class="badge {% if doc.issue_status == 'Final' %}bg-success{% elif doc.issue_status == 'Preview' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ doc.issue_status }}</span>
+            </td>
+            <td class="small">{{ doc.issued_by or '-' }}</td>
+            <td>
+              {% if doc.word_filename %}
+              <a href="/documents/{{ doc.id }}/download" class="btn btn-outline-primary btn-xs">
+                <i class="bi bi-file-earmark-word me-1"></i>Word
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          {% if not docs %}
+          <tr><td colspan="8" class="text-center text-muted py-4">لا توجد وثائق مولّدة بعد</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

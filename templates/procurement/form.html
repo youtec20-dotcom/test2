@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-warning fw-semibold">معلومات البند</div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr><th class="text-muted small">كود البند</th><td class="fw-bold">{{ item.line_id }}</td></tr>
+          <tr><th class="text-muted small">الصنف</th><td>{{ item.item_desc }}</td></tr>
+          <tr><th class="text-muted small">المشروع</th><td>{{ item.project }}</td></tr>
+          <tr><th class="text-muted small">الوحدة</th><td>{{ item.unit }}</td></tr>
+          <tr><th class="text-muted small">كمية الشراء</th><td class="fw-bold text-danger">{{ item.purchase_qty }}</td></tr>
+          <tr><th class="text-muted small">ملاحظة المستودع</th><td class="small">{{ item.warehouse_notes or '-' }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold border-bottom">تحديث بيانات المشتريات</div>
+      <div class="card-body">
+        <form method="post" action="/procurement/{{ item.id }}/edit">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">مسؤول الشراء</label>
+              <input type="text" name="procurement_officer" class="form-control" value="{{ item.procurement_officer or '' }}" list="officers_list">
+              <datalist id="officers_list">{% for o in officers %}<option value="{{ o }}">{% endfor %}</datalist>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">المورد</label>
+              <input type="text" name="supplier" class="form-control" value="{{ item.supplier or '' }}" list="suppliers_list">
+              <datalist id="suppliers_list">{% for s in suppliers %}<option value="{{ s }}">{% endfor %}</datalist>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">حالة العروض</label>
+              <select name="quote_status" class="form-select">
+                <option value="">-</option>
+                <option value="لم يبدأ" {% if item.quote_status == 'لم يبدأ' %}selected{% endif %}>لم يبدأ</option>
+                <option value="طلب عروض" {% if item.quote_status == 'طلب عروض' %}selected{% endif %}>طلب عروض</option>
+                <option value="تم استلام عروض" {% if item.quote_status == 'تم استلام عروض' %}selected{% endif %}>تم استلام عروض</option>
+                <option value="مرفق عروض الأسعار" {% if item.quote_status == 'مرفق عروض الأسعار' %}selected{% endif %}>مرفق عروض الأسعار</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">تاريخ التوريد المتوقع</label>
+              <input type="date" name="expected_delivery" class="form-control" value="{{ item.expected_delivery.strftime('%Y-%m-%d') if item.expected_delivery else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">رقم أمر الشراء</label>
+              <input type="text" name="po_no" class="form-control" value="{{ item.po_no or '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">رقم الفاتورة</label>
+              <input type="text" name="invoice_no" class="form-control" value="{{ item.invoice_no or '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">حالة الشراء</label>
+              <select name="procurement_status" class="form-select">
+                {% for s in proc_statuses %}<option value="{{ s }}" {% if item.procurement_status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <div class="form-check form-switch">
+                <input type="checkbox" name="arrived_to_warehouse" class="form-check-input" id="arrivedCheck" value="true" {% if item.arrived_to_warehouse %}checked{% endif %}>
+                <label class="form-check-label fw-semibold" for="arrivedCheck">وصل للمستودع</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">ملاحظات</label>
+              <textarea name="procurement_notes" class="form-control" rows="2">{{ item.procurement_notes or '' }}</textarea>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-2"></i>حفظ</button>
+            <a href="/procurement" class="btn btn-outline-secondary">إلغاء</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

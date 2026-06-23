@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h5 class="mb-0"><i class="bi bi-paperclip me-2 text-primary"></i>المرفقات</h5>
+</div>
+
+{% if request.query_params.get('success') %}
+<div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle me-2"></i>{{ request.query_params.get('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+{% endif %}
+{% if request.query_params.get('error') %}
+<div class="alert alert-danger alert-dismissible fade show"><i class="bi bi-exclamation-triangle me-2"></i>{{ request.query_params.get('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+{% endif %}
+
+<!-- Upload form -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-primary text-white"><i class="bi bi-upload me-1"></i>رفع ملف جديد</div>
+  <div class="card-body">
+    <form method="post" action="/uploads/upload" enctype="multipart/form-data" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">رقم الطلب (اختياري)</label>
+        <input type="number" name="request_no" class="form-control" value="{{ filter_request_no or '' }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">رقم البند (اختياري)</label>
+        <input type="text" name="line_id" class="form-control" placeholder="مثال: 10644-01">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">الملف <span class="text-danger">*</span></label>
+        <input type="file" name="file" class="form-control" required accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip">
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-success w-100"><i class="bi bi-upload me-1"></i>رفع</button>
+      </div>
+    </form>
+    <small class="text-muted mt-2 d-block">الأنواع المسموحة: PDF, Word, Excel, صور، ZIP — الحجم الأقصى: 20MB</small>
+  </div>
+</div>
+
+<!-- Filter -->
+<div class="mb-3">
+  <form class="d-flex gap-2">
+    <input type="number" name="request_no" class="form-control form-control-sm" placeholder="فلتر برقم الطلب" value="{{ filter_request_no or '' }}" style="max-width:200px">
+    <button type="submit" class="btn btn-outline-primary btn-sm">بحث</button>
+    {% if filter_request_no %}<a href="/uploads" class="btn btn-outline-secondary btn-sm">مسح</a>{% endif %}
+  </form>
+</div>
+
+<!-- Files list -->
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr><th>#</th><th>اسم الملف</th><th>رقم الطلب</th><th>البند</th><th>الحجم</th><th>رُفع بواسطة</th><th>التاريخ</th><th>إجراءات</th></tr>
+      </thead>
+      <tbody>
+        {% for att in attachments %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>
+            <i class="bi bi-file-earmark me-1 text-primary"></i>
+            {{ att.original_name }}
+          </td>
+          <td>{{ att.request_no or '-' }}</td>
+          <td>{{ att.line_id or '-' }}</td>
+          <td>
+            {% set size_kb = att.file_size // 1024 %}
+            {% if size_kb > 1024 %}{{ (size_kb // 1024) }} MB{% else %}{{ size_kb }} KB{% endif %}
+          </td>
+          <td>{{ att.uploaded_by or '-' }}</td>
+          <td>{{ att.created_at.strftime('%Y-%m-%d %H:%M') if att.created_at else '-' }}</td>
+          <td>
+            <a href="/uploads/{{ att.id }}/download" class="btn btn-xs btn-outline-primary"><i class="bi bi-download"></i></a>
+            <form method="post" action="/uploads/{{ att.id }}/delete" class="d-inline" onsubmit="return confirm('حذف هذا الملف؟')">
+              <button class="btn btn-xs btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center py-4 text-muted"><i class="bi bi-inbox fs-2 d-block mb-2"></i>لا توجد مرفقات</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

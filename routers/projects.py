@@ -1,34 +1,23 @@
 from template_utils import templates
-from fastapi import APIRouter, Depends, Request, Form, Query
+from fastapi import APIRouter, Depends, Request, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from sqlalchemy.orm import Session
 from datetime import datetime, date
-from typing import Optional
 import models
 from database import get_db
-from auth import get_current_user
+from auth import get_current_user, require_role
 
 router = APIRouter(prefix="/projects", tags=["projects"])
-
 
 
 def _get_lookups(db: Session):
     cats = ["projects", "sites", "cost_codes", "request_types", "units", "priorities"]
     result = {}
     for cat in cats:
-        items = db.query(models.LookupItem).filter(models.LookupItem.category == cat).all()
+        items = db.query(models.LookupItem).filter(models.LookupItem.category == cat).order_by(models.LookupItem.sort_order, models.LookupItem.value).all()
         result[cat] = [i.value for i in items]
     return result
-
-
-def _calc_status(item: models.RequestItem) -> str:
-    if not item.need_date:
-        return item.project_status or "مفتوح"
-    today = date.today()
-    if item.need_date.date() < today:
-        return "متأخر"
-    return item.project_status or "مفتوح"
 
 
 @router.get("", response_class=HTMLResponse)
@@ -57,10 +46,11 @@ async def list_projects(
 
     total = q.count()
     per_page = 20
-    items = q.order_by(models.RequestItem.request_no, models.RequestItem.line_no).offset((page-1)*per_page).limit(per_page).all()
+    items = q.order_by(models.RequestItem.request_no, models.RequestItem.line_no).offset((page - 1) * per_page).limit(per_page).all()
 
     lookups = _get_lookups(db)
-    flash = request.session.pop("flash", None) if hasattr(request, "session") else None
+    flash = request.query_params.get("success")
+    error = request.query_params.get("error")
 
     return templates.TemplateResponse("projects/list.html", {
         "request": request,
@@ -72,6 +62,7 @@ async def list_projects(
         "filters": {"project": project, "status": status, "priority": priority, "request_no": request_no},
         "lookups": lookups,
         "flash": flash,
+        "error": error,
         "page_title": "طلبات المشاريع",
     })
 
@@ -81,6 +72,8 @@ async def new_project(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user:
         return RedirectResponse("/login")
+    if user.role not in ("admin", "project"):
+        return RedirectResponse("/projects?error=غير مصرح لك بإنشاء طلبات")
     lookups = _get_lookups(db)
     employees = db.query(models.LookupItem).filter(models.LookupItem.category == "employees").all()
     return templates.TemplateResponse("projects/form.html", {
@@ -111,6 +104,8 @@ async def create_project(
     user = get_current_user(request, db)
     if not user:
         return RedirectResponse("/login")
+    if user.role not in ("admin", "project"):
+        return RedirectResponse("/projects?error=غير مصرح لك")
 
     form_data = await request.form()
     item_descs = form_data.getlist("item_desc")
@@ -126,6 +121,7 @@ async def create_project(
     ).order_by(models.RequestItem.line_no.desc()).first()
     next_line = (last_item.line_no + 1) if last_item else 1
 
+    added = 0
     for i, desc in enumerate(item_descs):
         if not desc.strip():
             continue
@@ -151,9 +147,10 @@ async def create_project(
         )
         db.add(item)
         next_line += 1
+        added += 1
 
     db.commit()
-    return RedirectResponse(f"/projects?request_no={request_no}", status_code=303)
+    return RedirectResponse(f"/projects?request_no={request_no}&success=تم إضافة {added} بند بنجاح", status_code=303)
 
 
 @router.get("/{item_id}/edit", response_class=HTMLResponse)
@@ -161,6 +158,8 @@ async def edit_project(item_id: int, request: Request, db: Session = Depends(get
     user = get_current_user(request, db)
     if not user:
         return RedirectResponse("/login")
+    if user.role not in ("admin", "project"):
+        return RedirectResponse("/projects?error=غير مصرح لك")
     item = db.query(models.RequestItem).filter(models.RequestItem.id == item_id).first()
     if not item:
         return RedirectResponse("/projects")
@@ -197,6 +196,8 @@ async def update_project(
     user = get_current_user(request, db)
     if not user:
         return RedirectResponse("/login")
+    if user.role not in ("admin", "project"):
+        return RedirectResponse("/projects?error=غير مصرح لك")
     item = db.query(models.RequestItem).filter(models.RequestItem.id == item_id).first()
     if not item:
         return RedirectResponse("/projects")
@@ -214,4 +215,18 @@ async def update_project(
     item.requester_name = requester_name
     item.updated_at = datetime.utcnow()
     db.commit()
-    return RedirectResponse(f"/projects?request_no={item.request_no}", status_code=303)
+    return RedirectResponse(f"/projects?request_no={item.request_no}&success=تم تحديث البند بنجاح", status_code=303)
+
+
+@router.post("/{item_id}/delete")
+async def delete_project(item_id: int, request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or user.role not in ("admin", "project"):
+        return RedirectResponse("/projects?error=غير مصرح لك")
+    item = db.query(models.RequestItem).filter(models.RequestItem.id == item_id).first()
+    if item:
+        req_no = item.request_no
+        db.delete(item)
+        db.commit()
+        return RedirectResponse(f"/projects?request_no={req_no}&success=تم حذف البند بنجاح", status_code=303)
+    return RedirectResponse("/projects", status_code=303)

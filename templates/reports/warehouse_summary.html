@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-3">
+  <a href="/reports" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right me-1"></i>التقارير</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card text-center border-0 shadow-sm bg-primary text-white"><div class="card-body"><div class="fs-2 fw-bold">{{ total }}</div><div>إجمالي البنود</div></div></div></div>
+  <div class="col-md-3"><div class="card text-center border-0 shadow-sm bg-success text-white"><div class="card-body"><div class="fs-2 fw-bold">{{ ready }}</div><div>جاهز للصرف</div></div></div></div>
+  <div class="col-md-3"><div class="card text-center border-0 shadow-sm bg-warning text-dark"><div class="card-body"><div class="fs-2 fw-bold">{{ need_purchase }}</div><div>يحتاج شراء</div></div></div></div>
+  <div class="col-md-3"><div class="card text-center border-0 shadow-sm bg-info text-white"><div class="card-body"><div class="fs-2 fw-bold">{{ dispatched }}</div><div>تم الصرف</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-4"><div class="card shadow-sm text-center"><div class="card-body"><i class="bi bi-truck fs-2 text-primary mb-2 d-block"></i><div class="fs-4 fw-bold">{{ grn_count }}</div><div class="text-muted">محاضر استلام GRN</div></div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm text-center"><div class="card-body"><i class="bi bi-arrow-right-circle fs-2 text-success mb-2 d-block"></i><div class="fs-4 fw-bold">{{ miv_count }}</div><div class="text-muted">سندات صرف MIV</div></div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm text-center"><div class="card-body"><i class="bi bi-check2-circle fs-2 text-info mb-2 d-block"></i><div class="fs-4 fw-bold">{{ src_count }}</div><div class="text-muted">محاضر استلام موقع SRC</div></div></div></div>
+</div>
+{% endblock %}

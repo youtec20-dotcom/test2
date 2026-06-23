@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <a href="/reports/by-project" class="text-decoration-none">
+      <div class="card shadow-sm h-100 border-0 bg-primary text-white">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-diagram-3 fs-2 mb-3 d-block"></i>
+          <h6>تقرير حسب المشروع</h6>
+          <small>ملخص الطلبات لكل مشروع</small>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="/reports/by-status" class="text-decoration-none">
+      <div class="card shadow-sm h-100 border-0 bg-info text-white">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-funnel fs-2 mb-3 d-block"></i>
+          <h6>تقرير حسب الحالة</h6>
+          <small>فلترة الطلبات حسب حالة المستودع</small>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="/reports/overdue" class="text-decoration-none">
+      <div class="card shadow-sm h-100 border-0 bg-danger text-white">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-exclamation-triangle fs-2 mb-3 d-block"></i>
+          <h6>تقرير المتأخرات</h6>
+          <small>الطلبات المتأخرة عن تاريخ الاحتياج</small>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="/reports/procurement" class="text-decoration-none">
+      <div class="card shadow-sm h-100 border-0 bg-warning text-dark">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-cart3 fs-2 mb-3 d-block"></i>
+          <h6>تقرير المشتريات</h6>
+          <small>البنود المحالة للشراء وحالتها</small>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="/reports/warehouse-summary" class="text-decoration-none">
+      <div class="card shadow-sm h-100 border-0 bg-success text-white">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-boxes fs-2 mb-3 d-block"></i>
+          <h6>ملخص المستودع</h6>
+          <small>إحصائيات المستودع الشاملة</small>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="/reports/export-excel" class="text-decoration-none">
+      <div class="card shadow-sm h-100 border-0 bg-dark text-white">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-file-earmark-excel fs-2 mb-3 d-block"></i>
+          <h6>تصدير Excel</h6>
+          <small>تصدير جميع البيانات إلى Excel</small>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}

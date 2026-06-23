@@ -172,3 +172,16 @@ class LookupItem(Base):
     category = Column(String(50), index=True)
     value = Column(String(200))
     sort_order = Column(Integer, default=0)
+
+
+class Attachment(Base):
+    __tablename__ = "attachments"
+    id = Column(Integer, primary_key=True, index=True)
+    request_no = Column(Integer, index=True, nullable=True)
+    line_id = Column(String(30), nullable=True)
+    filename = Column(String(255))
+    original_name = Column(String(255))
+    file_size = Column(Integer, default=0)
+    mime_type = Column(String(100))
+    uploaded_by = Column(String(100))
+    created_at = Column(DateTime, default=datetime.utcnow)

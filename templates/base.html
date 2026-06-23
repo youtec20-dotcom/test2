@@ -12,7 +12,6 @@
 
 {% if user %}
 <div class="d-flex" id="wrapper">
-  <!-- Sidebar -->
   <nav id="sidebar" class="bg-dark text-white">
     <div class="sidebar-header p-3">
       <div class="d-flex align-items-center gap-2">
@@ -27,50 +26,66 @@
     <ul class="nav flex-column px-2 py-2">
       <li class="nav-item">
         <a class="nav-link text-white {% if request.url.path == '/dashboard' %}active bg-primary rounded{% endif %}" href="/dashboard">
-          <i class="bi bi-speedometer2 me-2"></i> لوحة التحكم
+          <i class="bi bi-speedometer2 me-2"></i>لوحة التحكم
         </a>
       </li>
       <li class="nav-item mt-1">
         <a class="nav-link text-white {% if '/projects' in request.url.path %}active bg-primary rounded{% endif %}" href="/projects">
-          <i class="bi bi-clipboard-plus me-2"></i> طلبات المشاريع
+          <i class="bi bi-clipboard-plus me-2"></i>طلبات المشاريع
         </a>
       </li>
       <li class="nav-item mt-1">
         <a class="nav-link text-white {% if '/warehouse' in request.url.path %}active bg-primary rounded{% endif %}" href="/warehouse">
-          <i class="bi bi-boxes me-2"></i> مراجعة المستودع
+          <i class="bi bi-boxes me-2"></i>مراجعة المستودع
         </a>
       </li>
       <li class="nav-item mt-1">
         <a class="nav-link text-white {% if '/procurement' in request.url.path %}active bg-primary rounded{% endif %}" href="/procurement">
-          <i class="bi bi-cart3 me-2"></i> المشتريات
+          <i class="bi bi-cart3 me-2"></i>المشتريات
         </a>
       </li>
       <hr class="border-secondary my-1">
       <li class="nav-item">
         <a class="nav-link text-white {% if '/grn' in request.url.path %}active bg-primary rounded{% endif %}" href="/grn">
-          <i class="bi bi-truck me-2"></i> استلام المستودع (GRN)
+          <i class="bi bi-truck me-2"></i>استلام المستودع (GRN)
         </a>
       </li>
       <li class="nav-item mt-1">
         <a class="nav-link text-white {% if '/miv' in request.url.path %}active bg-primary rounded{% endif %}" href="/miv">
-          <i class="bi bi-arrow-right-circle me-2"></i> صرف المواد (MIV)
+          <i class="bi bi-arrow-right-circle me-2"></i>صرف المواد (MIV)
         </a>
       </li>
       <li class="nav-item mt-1">
         <a class="nav-link text-white {% if '/src' in request.url.path %}active bg-primary rounded{% endif %}" href="/src">
-          <i class="bi bi-check2-circle me-2"></i> استلام الموقع (SRC)
+          <i class="bi bi-check2-circle me-2"></i>استلام الموقع (SRC)
         </a>
       </li>
       <hr class="border-secondary my-1">
       <li class="nav-item">
-        <a class="nav-link text-white {% if '/documents' in request.url.path %}active bg-primary rounded{% endif %}" href="/documents">
-          <i class="bi bi-file-earmark-text me-2"></i> سجل الوثائق
+        <a class="nav-link text-white {% if '/documents' in request.url.path and '/admin' not in request.url.path %}active bg-primary rounded{% endif %}" href="/documents">
+          <i class="bi bi-file-earmark-text me-2"></i>سجل الوثائق
+        </a>
+      </li>
+      <li class="nav-item mt-1">
+        <a class="nav-link text-white {% if '/uploads' in request.url.path %}active bg-primary rounded{% endif %}" href="/uploads">
+          <i class="bi bi-paperclip me-2"></i>المرفقات
+        </a>
+      </li>
+      <li class="nav-item mt-1">
+        <a class="nav-link text-white {% if '/reports' in request.url.path %}active bg-primary rounded{% endif %}" href="/reports">
+          <i class="bi bi-bar-chart-line me-2"></i>التقارير
         </a>
       </li>
       {% if user.role == 'admin' %}
+      <hr class="border-secondary my-1">
+      <li class="nav-item">
+        <a class="nav-link text-white {% if '/admin' in request.url.path %}active bg-primary rounded{% endif %}" href="/admin/users">
+          <i class="bi bi-people me-2"></i>إدارة المستخدمين
+        </a>
+      </li>
       <li class="nav-item mt-1">
-        <a class="nav-link text-white {% if '/admin' in request.url.path %}active bg-primary rounded{% endif %}" href="/documents/admin/users">
-          <i class="bi bi-people me-2"></i> إدارة المستخدمين
+        <a class="nav-link text-white {% if '/settings' in request.url.path %}active bg-primary rounded{% endif %}" href="/settings/lookups">
+          <i class="bi bi-sliders me-2"></i>إعدادات القوائم
         </a>
       </li>
       {% endif %}
@@ -94,9 +109,7 @@
     </div>
   </nav>
 
-  <!-- Page Content -->
   <div id="page-content" class="flex-grow-1">
-    <!-- Top navbar -->
     <nav class="navbar navbar-light bg-white border-bottom px-3 py-2">
       <button class="btn btn-outline-secondary btn-sm" id="sidebarToggle">
         <i class="bi bi-list"></i>

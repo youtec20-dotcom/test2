@@ -1,31 +1,60 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="card border-0 shadow-sm">
-  <div class="card-header bg-white border-bottom fw-semibold">المستخدمون ({{ users|length }})</div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h5 class="mb-0"><i class="bi bi-people me-2 text-primary"></i>إدارة المستخدمين</h5>
+  <a href="/admin/users/new" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i>مستخدم جديد</a>
+</div>
+
+{% if request.query_params.get('success') %}
+<div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle me-2"></i>{{ request.query_params.get('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+{% endif %}
+{% if request.query_params.get('error') %}
+<div class="alert alert-danger alert-dismissible fade show"><i class="bi bi-exclamation-triangle me-2"></i>{{ request.query_params.get('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+{% endif %}
+
+<div class="card shadow-sm">
   <div class="card-body p-0">
-    <table class="table table-hover table-sm mb-0">
-      <thead class="table-light">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
         <tr>
-          <th>#</th>
-          <th>اسم المستخدم</th>
-          <th>الاسم الكامل</th>
-          <th>الدور</th>
-          <th>الحالة</th>
-          <th>تاريخ الإنشاء</th>
+          <th>#</th><th>اسم المستخدم</th><th>الاسم الكامل</th><th>الدور</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>إجراءات</th>
         </tr>
       </thead>
       <tbody>
         {% for u in users %}
         <tr>
           <td>{{ u.id }}</td>
-          <td class="fw-semibold">{{ u.username }}</td>
+          <td><code>{{ u.username }}</code></td>
           <td>{{ u.full_name or '-' }}</td>
           <td>
-            <span class="badge {% if u.role == 'admin' %}bg-danger{% elif u.role == 'warehouse' %}bg-primary{% elif u.role == 'procurement' %}bg-warning text-dark{% elif u.role == 'project' %}bg-info{% else %}bg-secondary{% endif %}">{{ u.role }}</span>
+            {% if u.role == 'admin' %}<span class="badge bg-danger">مدير</span>
+            {% elif u.role == 'warehouse' %}<span class="badge bg-primary">مستودع</span>
+            {% elif u.role == 'procurement' %}<span class="badge bg-warning text-dark">مشتريات</span>
+            {% elif u.role == 'project' %}<span class="badge bg-info text-dark">مشاريع</span>
+            {% elif u.role == 'site' %}<span class="badge bg-success">موقع</span>
+            {% else %}<span class="badge bg-secondary">مستعرض</span>{% endif %}
           </td>
-          <td>{% if u.active %}<span class="badge bg-success">نشط</span>{% else %}<span class="badge bg-secondary">غير نشط</span>{% endif %}</td>
-          <td class="small">{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '' }}</td>
+          <td>
+            {% if u.active %}<span class="badge bg-success">مفعّل</span>
+            {% else %}<span class="badge bg-secondary">معطّل</span>{% endif %}
+          </td>
+          <td>{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '-' }}</td>
+          <td>
+            <a href="/admin/users/{{ u.id }}/edit" class="btn btn-xs btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <form method="post" action="/admin/users/{{ u.id }}/toggle" class="d-inline">
+              <button class="btn btn-xs {% if u.active %}btn-outline-warning{% else %}btn-outline-success{% endif %}" title="{% if u.active %}تعطيل{% else %}تفعيل{% endif %}">
+                <i class="bi {% if u.active %}bi-person-dash{% else %}bi-person-check{% endif %}"></i>
+              </button>
+            </form>
+            {% if u.id != user.id %}
+            <form method="post" action="/admin/users/{{ u.id }}/delete" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا المستخدم؟')">
+              <button class="btn btn-xs btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+            {% endif %}
+          </td>
         </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">لا يوجد مستخدمون</td></tr>
         {% endfor %}
       </tbody>
     </table>
